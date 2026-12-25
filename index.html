@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Only this site's files and the website's bot files (that exact folder) run here. The page talks to the PLV Apps Scripts,
+     and reads (as text, never runs) the website's list of editable texts and their default wording. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://plvacademy.github.io/chatbot-admin/js/bot/; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://drive.google.com https://*.googleusercontent.com https://plvacademy.github.io; connect-src https://script.google.com https://script.googleusercontent.com https://plvacademy.github.io/Website/js/config.js https://plvacademy.github.io/Website/js/i18n.js; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PLV Admin Dashboard</title>
+<script src="js/guard.js?v=9"></script>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Montserrat:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="css/styles.css?v=9">
+<link rel="stylesheet" href="css/chat.css?v=9">
+<script type="module" src="js/app.js?v=9"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<!-- ================= login ================= -->
+<section class="login" id="login" aria-labelledby="login-title">
+  <div class="login__box">
+    <div class="brand brand--dark"><span class="brand__mark">PLV</span><span class="brand__text"><b>Performance Lab</b><small data-i18n="brand.sub">Admin dashboard</small></span></div>
+    <h1 id="login-title" data-i18n="login.title">Admin sign in</h1>
+    <p data-i18n="login.text">Type the admin password to continue.</p>
+    <label class="field" for="user"><span data-i18n="login.user">Username</span>
+      <input type="text" class="login__password" id="user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" data-i18n-placeholder="login.userHint" placeholder="Username">
+    </label>
+    <label class="visually-hidden" for="pw" data-i18n="login.password">Password</label>
+    <input type="password" class="login__password" id="pw" autocomplete="current-password" placeholder="••••••••">
+    <label class="switch login__remember"><input type="checkbox" id="remember" checked> <span data-i18n="login.remember">Remember me until I close this tab</span></label>
+    <button type="button" class="btn btn--primary btn--block" id="login-btn" data-i18n="login.submit">Sign in</button>
+    <p class="login__error" id="login-err" role="alert"></p>
+    <div class="seg seg--ui" role="group" data-i18n-aria="top.uiLang" aria-label="Language">
+      <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-ui-lang="ar" lang="ar" aria-pressed="false">عربي</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= choose a new password ================= -->
+<section class="login" id="pwchange" hidden aria-labelledby="pwc-title">
+  <div class="login__box">
+    <h1 id="pwc-title" data-i18n="pwc.title">Choose a new password</h1>
+    <p data-i18n="pwc.text">At least 12 characters. Nobody else will see it, not even the owner.</p>
+    <label class="field"><span data-i18n="pwc.old">Current (or temporary) password</span><input type="password" id="pwc-old" class="login__password" autocomplete="current-password"></label>
+    <label class="field"><span data-i18n="pwc.new">New password</span><input type="password" id="pwc-new" class="login__password" autocomplete="new-password" minlength="12"></label>
+    <label class="field"><span data-i18n="pwc.new2">New password again</span><input type="password" id="pwc-new2" class="login__password" autocomplete="new-password" minlength="12"></label>
+    <button type="button" class="btn btn--primary btn--block" id="pwc-save" data-i18n="pwc.save">Save the new password</button>
+    <button type="button" class="btn btn--ghost btn--block" id="pwc-cancel" data-i18n="pwc.cancel">Cancel</button>
+    <p class="login__error" id="pwc-err" role="alert"></p>
+  </div>
+</section>
+
+<!-- ================= app ================= -->
+<div class="shell" id="app" hidden>
+  <nav class="side" data-i18n-aria="nav.aria" aria-label="Dashboard menu">
+    <div class="brand"><span class="brand__mark">PLV</span><span class="brand__text"><b>Performance Lab</b><small data-i18n="brand.sub">Admin dashboard</small></span></div>
+    <div class="side__links">
+      <button type="button" class="nav" data-section="overview"><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.overview">Overview</span></button>
+      <button type="button" class="nav" data-section="registrations"><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.registrations">Registrations</span></button>
+      <button type="button" class="nav" data-section="content"><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.content">Website Content</span></button>
+      <button type="button" class="nav" data-section="coaches"><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.coaches">Coaches &amp; Gallery</span></button>
+      <button type="button" class="nav" data-section="feedback"><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.feedback">Feedback</span></button>
+      <button type="button" class="nav" data-section="chatbot"><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.chatbot">Chatbot</span> <span class="nav__count" id="nav-miss" hidden></span></button>
+      <button type="button" class="nav" data-section="users" hidden><span class="nav__bar" aria-hidden="true"></span><span data-i18n="nav.users">Users</span></button>
+    </div>
+    <div class="side__foot">
+      <p class="who" id="who" hidden></p>
+      <button type="button" class="nav nav--out" id="change-pw" hidden data-i18n="pwc.open">Change my password</button>
+      <a class="nav nav--out" id="site-link" href="#" target="_blank" rel="noopener noreferrer"><span data-i18n="nav.site">Open the website</span> ↗</a>
+      <button type="button" class="nav nav--out" id="logout" data-i18n="top.logout">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="main" id="main" tabindex="-1">
+    <header class="top">
+      <div class="top__title">
+        <h1 id="section-title">Overview</h1>
+        <p id="section-sub"></p>
+      </div>
+      <div class="top__tools">
+        <button type="button" class="btn btn--ghost btn--sm" id="reload" data-i18n="top.reload">Reload data</button>
+        <div class="seg seg--ui" role="group" data-i18n-aria="top.uiLang" aria-label="Language">
+          <button type="button" data-ui-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-ui-lang="ar" lang="ar" aria-pressed="false">عربي</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="savebar" id="savebar" hidden>
+      <span><strong data-i18n="save.bar">Some questions are not saved yet.</strong> <span data-i18n="save.barMore">The bot on the website sees them only after saving.</span></span>
+      <span class="savebar__actions">
+        <button type="button" class="btn btn--primary btn--sm" id="save" data-i18n="save.save">Save to the sheet</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="discard" data-i18n="save.discard">Discard changes</button>
+      </span>
+    </div>
+    <div class="banner" id="banner" hidden><div class="banner__box" role="status"></div></div>
+
+    <!-- ========== Overview ========== -->
+    <section class="section" data-section-panel="overview">
+      <div class="kpis" id="kpis" data-i18n-aria="ov.kpis" aria-label="Key numbers"></div>
+      <div class="cols">
+        <section class="card col-2">
+          <h2 class="h2" data-i18n="ov.attention">Needs your attention</h2>
+          <div id="attention" class="stack"></div>
+        </section>
+        <section class="card col-1">
+          <h2 class="h2" data-i18n="ov.status">System status</h2>
+          <div id="health" class="stack"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== Registrations ========== -->
+    <section class="section" data-section-panel="registrations" hidden>
+      <div class="note note--wait" id="regs-pending"></div>
+      <div class="chips" id="reg-branches" role="group" data-i18n-aria="regs.branch" aria-label="Branch"></div>
+      <div class="bar">
+        <label class="field field--inline"><span data-i18n="regs.position">Position</span>
+          <select id="reg-position" disabled></select>
+        </label>
+        <label class="field field--inline" id="reg-follow-wrap" hidden><span data-i18n="regs.follow">Follow-up</span>
+          <select id="reg-follow"></select>
+        </label>
+        <input type="search" class="search" id="reg-search" disabled data-i18n-placeholder="regs.search" data-i18n-aria="regs.search">
+        <button type="button" class="btn btn--ghost btn--sm" id="reg-export" disabled data-i18n="regs.export">Export CSV</button>
+      </div>
+      <p class="hint hint--inline" id="reg-summary" aria-live="polite"></p>
+      <section class="card card--flush">
+        <div class="tablewrap"><table>
+          <thead><tr id="reg-head"></tr></thead>
+          <tbody id="reg-body"></tbody>
+        </table></div>
+      </section>
+      <button type="button" class="btn btn--ghost btn--sm convo-more" id="reg-more" hidden data-i18n="regs.more">Load more</button>
+      <div class="cols">
+        <div class="card col-1"><h3 class="h3" data-i18n="regs.mailTitle">Email on every new registration</h3><p class="hint" id="reg-emails"></p></div>
+        <div class="card col-1"><h3 class="h3" data-i18n="regs.dupTitle">Duplicates are blocked</h3><p class="hint" data-i18n="regs.dupText"></p></div>
+      </div>
+    </section>
+
+    <!-- ========== Website Content ========== -->
+    <section class="section" data-section-panel="content" hidden>
+      <div class="note ro-note" data-i18n="ro.note"></div>
+      <div class="tabs" role="tablist" data-group="content" data-i18n-aria="content.aria" aria-label="Website content">
+        <button class="tab" role="tab" id="ctab-texts" data-tab="texts" aria-controls="cpanel-texts" aria-selected="true" data-i18n="content.texts">Page texts</button>
+        <button class="tab" role="tab" id="ctab-menu" data-tab="menu" aria-controls="cpanel-menu" aria-selected="false" tabindex="-1" data-i18n="content.menu">Menu</button>
+        <button class="tab" role="tab" id="ctab-branches" data-tab="branches" aria-controls="cpanel-branches" aria-selected="false" tabindex="-1" data-i18n="content.branches">Branches</button>
+        <button class="tab" role="tab" id="ctab-contact" data-tab="contact" aria-controls="cpanel-contact" aria-selected="false" tabindex="-1" data-i18n="content.contact">Contact &amp; social</button>
+        <button class="tab" role="tab" id="ctab-logo" data-tab="logo" aria-controls="cpanel-logo" aria-selected="false" tabindex="-1" hidden data-i18n="content.logo">Logo</button>
+      </div>
+      <div class="panel card" role="tabpanel" id="cpanel-texts" aria-labelledby="ctab-texts">
+        <div class="note note--wait" id="texts-pending" data-i18n="content.textsPending"></div>
+        <div id="text-list"></div>
+      </div>
+      <div class="panel card" role="tabpanel" id="cpanel-menu" aria-labelledby="ctab-menu" hidden>
+        <div class="note note--wait" id="menu-pending" data-i18n="menu.pending"></div>
+        <div id="menu-list"></div>
+        <div class="bar" id="menu-actions"></div>
+      </div>
+      <div class="panel card" role="tabpanel" id="cpanel-branches" aria-labelledby="ctab-branches" hidden>
+        <p class="hint" data-i18n="content.branchesHint"></p>
+        <div id="branch-list"></div>
+      </div>
+      <div class="panel card" role="tabpanel" id="cpanel-contact" aria-labelledby="ctab-contact" hidden>
+        <div class="note note--wait" id="contact-pending" data-i18n="contact.pending"></div>
+        <p class="hint" data-i18n="content.contactHint"></p>
+        <div class="grid" id="contact-list"></div>
+        <div class="bar" id="contact-actions"></div>
+      </div>
+      <div class="panel card" role="tabpanel" id="cpanel-logo" aria-labelledby="ctab-logo" hidden>
+        <div class="note note--wait" id="logo-pending" data-i18n="logo.pending" hidden></div>
+        <p class="hint" data-i18n="logo.hint"></p>
+        <div class="logo-list" id="logo-list" role="radiogroup" aria-labelledby="ctab-logo"></div>
+        <div class="bar" id="logo-actions"></div>
+      </div>
+    </section>
+
+    <!-- ========== Coaches & Gallery ========== -->
+    <section class="section" data-section-panel="coaches" hidden>
+      <div class="note ro-note" data-i18n="ro.note"></div>
+      <div class="tabs" role="tablist" data-group="media" data-i18n-aria="media.aria" aria-label="Coaches and gallery">
+        <button class="tab" role="tab" id="mtab-coaches" data-tab="coaches" aria-controls="mpanel-coaches" aria-selected="true"><span data-i18n="media.coaches">Coaches</span> <span class="tab__count" id="c-coaches">0</span></button>
+        <button class="tab" role="tab" id="mtab-gallery" data-tab="gallery" aria-controls="mpanel-gallery" aria-selected="false" tabindex="-1"><span data-i18n="media.gallery">Gallery</span> <span class="tab__count" id="c-gallery">0</span></button>
+      </div>
+      <div class="panel card card--flush" role="tabpanel" id="mpanel-coaches" aria-labelledby="mtab-coaches"><div id="coach-list"></div></div>
+      <div class="panel" role="tabpanel" id="mpanel-gallery" aria-labelledby="mtab-gallery" hidden><div id="gallery-list"></div></div>
+    </section>
+
+    <!-- ========== Feedback ========== -->
+    <section class="section" data-section-panel="feedback" hidden>
+      <div class="note note--wait" id="fb-pending" data-i18n="fb.pending"></div>
+      <div class="chips" id="fb-filters" role="group" data-i18n-aria="fb.filter" aria-label="Filter"></div>
+      <div class="bar"><span class="hint hint--inline" id="fb-summary" aria-live="polite"></span></div>
+      <div class="reviews" id="fb-list"></div>
+    </section>
+
+    <!-- ========== Users (owner only) ========== -->
+    <section class="section" data-section-panel="users" hidden>
+      <div class="note" data-i18n="users.intro"></div>
+      <div class="note note--wait temp-box" id="user-temp" role="status" hidden></div>
+      <div class="bar"><button type="button" class="btn btn--primary btn--sm" id="user-add" data-i18n="users.add">+ Add a user</button></div>
+      <div id="user-edit"></div>
+      <section class="card card--flush"><div id="user-list"></div></section>
+      <div class="bar"><h2 class="h2" data-i18n="alog.title">Who did what</h2><button type="button" class="btn btn--ghost btn--sm" id="log-refresh" data-i18n="log.refresh">Refresh</button></div>
+      <section class="card card--flush"><div class="tablewrap" id="log-admin"></div></section>
+    </section>
+
+    <!-- ========== Chatbot ========== -->
+    <section class="section" data-section-panel="chatbot" hidden>
+      <div class="card lockcard" id="bot-lock" hidden>
+        <h2 class="h2" data-i18n="lock.title">Unlock the chatbot</h2>
+        <p class="hint" data-i18n="lock.text">The chatbot server still checks the password itself, and the dashboard never stores it. Type it again to manage the bot.</p>
+        <div class="bar">
+          <label class="visually-hidden" for="bot-pw" data-i18n="login.password">Password</label>
+          <input type="password" class="login__password" id="bot-pw" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="btn btn--primary" id="bot-unlock" data-i18n="lock.submit">Unlock</button>
+        </div>
+        <p class="login__error" id="bot-lock-err" role="alert"></p>
+      </div>
+      <div class="bar bar--tight" id="bot-tools">
+        <span class="top__label" id="chat-lang-label" data-i18n="top.chatLang">Test chat language:</span>
+        <div class="seg" role="group" aria-labelledby="chat-lang-label">
+          <button type="button" data-site-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-site-lang="ar" aria-pressed="false">عربي</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="debug"> <span data-i18n="top.debug">Show scores (debug)</span></label>
+      </div>
+      <div class="layout" id="bot-layout">
+        <section class="bot-side">
+          <div class="tabs" role="tablist" data-group="chatbot" data-i18n-aria="tabs.aria" aria-label="Chatbot sections">
+            <button class="tab" role="tab" id="tab-faq" data-tab="faq" aria-controls="panel-faq" aria-selected="true"><span data-i18n="tab.faq">Questions (FAQ)</span> <span class="tab__count" id="c-faq">0</span></button>
+            <button class="tab" role="tab" id="tab-misses" data-tab="misses" aria-controls="panel-misses" aria-selected="false" tabindex="-1"><span data-i18n="tab.misses">Unanswered</span> <span class="tab__count" id="c-miss">0</span></button>
+            <button class="tab" role="tab" id="tab-log" data-tab="log" aria-controls="panel-log" aria-selected="false" tabindex="-1"><span data-i18n="tab.log">Conversations</span> <span class="tab__count" id="c-log">…</span></button>
+            <button class="tab" role="tab" id="tab-regs" data-tab="regs" aria-controls="panel-regs" aria-selected="false" tabindex="-1"><span data-i18n="tab.regs">Test registrations</span> <span class="tab__count" id="c-reg">0</span></button>
+            <button class="tab" role="tab" id="tab-batch" data-tab="batch" aria-controls="panel-batch" aria-selected="false" tabindex="-1" data-i18n="tab.batch">Batch test</button>
+            <button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-i18n="tab.settings">Settings &amp; files</button>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-faq" aria-labelledby="tab-faq">
+            <p class="hint" data-i18n="faq.hint"></p>
+            <div class="bar">
+              <button class="btn btn--primary btn--sm" type="button" id="add-faq" data-i18n="faq.add">+ New question</button>
+              <input type="search" class="search" id="faq-filter" data-i18n-placeholder="faq.search" data-i18n-aria="faq.search">
+            </div>
+            <div id="faq-list"></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-misses" aria-labelledby="tab-misses" hidden>
+            <p class="hint" data-i18n="misses.hint"></p>
+            <div class="bar">
+              <button class="btn btn--ghost btn--sm" type="button" id="refresh-misses" data-i18n="misses.refresh">Refresh</button>
+              <button class="btn btn--danger btn--sm" type="button" id="clear-misses" data-i18n="misses.clear">Clear the list</button>
+            </div>
+            <div id="miss-list"></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-log" aria-labelledby="tab-log" hidden>
+            <p class="hint" data-i18n="log.hint"></p>
+            <div class="bar">
+              <button class="btn btn--ghost btn--sm" type="button" id="refresh-log" data-i18n="log.refresh">Refresh</button>
+              <label class="switch"><input type="checkbox" id="log-only-missed"> <span data-i18n="log.onlyMissed">Only with unanswered questions</span></label>
+              <input type="search" class="search" id="log-filter" data-i18n-placeholder="log.search" data-i18n-aria="log.search">
+            </div>
+            <p class="hint hint--inline" id="log-summary" aria-live="polite"></p>
+            <div id="log-list"></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-regs" aria-labelledby="tab-regs" hidden>
+            <div class="note" data-i18n="regs.note"></div>
+            <div class="bar"><label class="switch"><input type="checkbox" id="sim-fail"> <span data-i18n="regs.simFail">Pretend sending failed</span></label></div>
+            <div id="reg-list"></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-batch" aria-labelledby="tab-batch" hidden>
+            <p class="hint" data-i18n="batch.hint"></p>
+            <textarea class="batch" id="batch-input" dir="auto" data-i18n-aria="batch.aria" aria-label="Questions">السلام عليكم عايز اسجل ابني
+طيب هل في تمارين برايفت؟
+ازيك
+انت مين؟
+الاشتراك بكام
+فين الفروع
+مين المدربين
+3ayez asagel
+ابني عنده 10 سنين ينفع؟
+فيه فرق بنات؟
+رقم الواتساب
+Where do you train?
+Do you have private sessions?</textarea>
+            <div class="bar bar--after"><button class="btn btn--primary btn--sm" type="button" id="run-batch" data-i18n="batch.run">Run the test</button><span id="batch-sum" class="hint hint--inline" aria-live="polite"></span></div>
+            <div id="batch-out"></div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden>
+            <h3 class="h3" data-i18n="set.nameTitle">Bot name</h3>
+            <p class="hint" data-i18n="set.nameHint"></p>
+            <div class="grid grid--spaced">
+              <label class="field"><span data-i18n="set.nameEn">Name in English</span><input id="s-name-en" class="ltr" dir="ltr" placeholder="Libero" maxlength="40"></label>
+              <label class="field"><span data-i18n="set.nameAr">Name in Arabic</span><input id="s-name-ar" dir="rtl" placeholder="ليبرو" maxlength="40"></label>
+            </div>
+            <button class="btn btn--primary btn--sm" type="button" id="save-settings" data-i18n="set.saveName">Save the name</button>
+
+            <h3 class="h3" data-i18n="set.dataTitle">Branches and coaches</h3>
+            <div class="note" data-i18n="set.dataNote"></div>
+            <div class="grid readonly">
+              <div><b data-i18n="set.areas">Branches</b><ul id="areas-ro"></ul></div>
+              <div><b data-i18n="set.coaches">Coaches</b><ul id="coaches-ro"></ul></div>
+            </div>
+
+            <h3 class="h3" data-i18n="set.filesTitle">Files</h3>
+            <p class="hint" data-i18n="set.filesHint"></p>
+            <div class="bar">
+              <button class="btn btn--sm" type="button" id="export-csv" data-i18n="set.exportCsv">Download questions (CSV)</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="import-csv" data-i18n="set.importCsv">Upload questions (CSV)</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="import-lab" data-i18n="set.importLab">Upload a test-screen backup (JSON)</button>
+            </div>
+            <input type="file" id="file" accept=".json,.csv,text/csv,application/json" hidden>
+          </div>
+        </section>
+
+        <section class="chat" data-i18n-aria="chat.aria" aria-label="Test chat">
+          <div class="chat__head"><strong id="chat-title">PLV Assistant</strong><button type="button" id="reset-chat">New chat</button></div>
+          <div class="chat__note" data-i18n="chat.note"></div>
+          <div class="chat__log" id="msgs" role="log" aria-live="polite"></div>
+          <div class="chat__form" id="form">
+            <input class="chat__input" id="input" autocomplete="off" maxlength="500" placeholder="Type your message…" aria-label="Type your message">
+            <button class="btn btn--primary" type="button" id="send">Send</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>
+<dialog class="dialog" id="pw-dialog" aria-labelledby="pw-dialog-title">
+  <h2 class="h2" id="pw-dialog-title" data-i18n="dlg.title">Confirm with your password</h2>
+  <p class="hint" id="pw-dialog-text"></p>
+  <label class="visually-hidden" for="pw-dialog-input" data-i18n="login.password">Password</label>
+  <input type="password" class="login__password" id="pw-dialog-input" autocomplete="current-password">
+  <div class="bar bar--after">
+    <button type="button" class="btn btn--primary btn--sm" id="pw-dialog-ok" data-i18n="dlg.ok">Continue</button>
+    <button type="button" class="btn btn--ghost btn--sm" id="pw-dialog-cancel" data-i18n="dlg.cancel">Cancel</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="note">The dashboard needs JavaScript. / لوحة التحكم محتاجة JavaScript.</p></noscript>
+</body>
+</html>
